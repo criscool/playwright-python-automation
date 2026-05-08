@@ -1,0 +1,71 @@
+# ============================================================
+# GitHub Actions - Playwright 自动化测试 CI
+# ============================================================
+
+name: Playwright Tests
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+  # 支持手动触发
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Run Playwright Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      # 检出代码
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 设置 Python 环境
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: "pip"
+
+      # 安装依赖
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # 安装 Playwright 浏览器
+      - name: Install Playwright browsers
+        run: playwright install --with-deps chromium
+
+      # 运行测试
+      - name: Run tests
+        run: pytest --alluredir=reports/allure-results -n auto
+        env:
+          HEADLESS: "true"
+          BASE_URL: "https://www.saucedemo.com"
+
+      # 上传 Allure 报告
+      - name: Upload Allure results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-${{ matrix.python-version }}
+          path: reports/allure-results/
+          retention-days: 30
+
+      # 上传失败截图
+      - name: Upload failure screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failure-screenshots-${{ matrix.python-version }}
+          path: reports/screenshots/
+          retention-days: 7

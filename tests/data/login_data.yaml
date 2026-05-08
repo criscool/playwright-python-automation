@@ -1,0 +1,31 @@
+# ============================================================
+# 登录测试数据
+# ============================================================
+
+# 有效用户登录数据
+valid_users:
+  - username: "standard_user"
+    password: "secret_sauce"
+    description: "标准用户"
+
+# 无效登录场景数据
+invalid_users:
+  - username: "locked_out_user"
+    password: "secret_sauce"
+    expected_error: "Sorry, this user has been locked out."
+    description: "被锁定的用户"
+
+  - username: "invalid_user"
+    password: "wrong_password"
+    expected_error: "Username and password do not match any user in this service"
+    description: "无效的用户名和密码"
+
+  - username: ""
+    password: "secret_sauce"
+    expected_error: "Username is required"
+    description: "用户名为空"
+
+  - username: "standard_user"
+    password: ""
+    expected_error: "Password is required"
+    description: "密码为空"
